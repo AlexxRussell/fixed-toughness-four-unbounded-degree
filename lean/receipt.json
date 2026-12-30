@@ -1,0 +1,29 @@
+{
+  "status": "ok",
+  "finished": "2026-12-30T20:15:30Z",
+  "lean": "Lean (version 4.37.1, arm64-apple-darwin24.6.0, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)",
+  "theorems": ["FixedFour.not_hasanvand_problem_4_2_at_four", "FixedFour.Fm_minimally_tough_4", "FixedFour.J_exact_tough_4", "FixedFour.H_cut_lower_bound"],
+  "axioms_allowed": ["propext", "Classical.choice", "Quot.sound"],
+  "flags": "-t0 -j2 -DwarningAsError=true",
+  "leanchecker_fresh_seconds": {
+    "FixedFour.Prune": 48,
+    "AuditFixedFour": 47
+  },
+  "sha256": {
+    "FixedFour/Defs.lean": "6a59da16f6c62ed13a41aedacca5280c4c0e6099755d09e3a4cc3b202e776847",
+    "FixedFour/Graph.lean": "e70c250653efaa92a7363f729f7fa8098bf66d5b75025dbd50a4394a6feeb016",
+    "FixedFour/CutBase.lean": "a61e031b7b7881846e5e3296009890f57a4c52d074379bbb41d03a7334891b6f",
+    "FixedFour/Cut.lean": "1a15f5f1c11b9cc1c6dc33f726dbc4ae1b6815d1e0612dc51d9f2976acfc6de1",
+    "FixedFour/Prune.lean": "af965c4ed235ba01ae3197eaef0ab64fe325ee680f9d7c05f79324d7417c8b6f",
+    "AuditFixedFour.lean": "cf1a381099302aa118ef0af09fb0a8dff0d7a692c8ebd681d1ea00a654bddd12",
+    "build.sh": "27361e2c05a37d4dc68d52c0558fcfde26ff1d0553d2a6cd23ae393e76095f09",
+    "crosscheck.sh": "569af52b72f74accc812cbebe9052ba409b654505e33e18dec376a96dbe658d8",
+    ".build/FixedFour/Defs.olean": "a9c5ca9e0a30a6de259b57f7a1a6c05052791ebe5dc591d23c0cf00468379083",
+    ".build/FixedFour/Graph.olean": "d394046a8df0924489d092a8a3caad6c9d876afd316a84a7114b9a02aae121f2",
+    ".build/FixedFour/CutBase.olean": "af71525a48ac71ef91280af9aad03146c8162849e637c7095b3531de88bfb468",
+    ".build/FixedFour/Cut.olean": "c42befd18cba56fb2e28c9ca073dce00c5371d0bb73a62b79607a7f571bf15ca",
+    ".build/FixedFour/Prune.olean": "4ed5cb216f086a69ca1c265912a179a8cf35442d3859e48ace5fe330a8d23e25",
+    ".build/AuditFixedFour.olean": "4a45a694fd0b6c6604f62cbd00c5f6b2e91fdfe9119e1fbe5057f50c9ec6e6be",
+    "axioms.txt": "ae60da638ec55c093fea0cdce90fbd592c48ba555eaa321e114f7f40ea387134"
+  }
+}

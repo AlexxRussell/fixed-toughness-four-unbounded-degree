@@ -1,0 +1,301 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[a4paper,left=26mm,right=26mm,top=28mm,bottom=28mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,microtype,xcolor}
+\definecolor{ink}{HTML}{173858}
+\definecolor{sea}{HTML}{086562}
+\usepackage[unicode,colorlinks=true,linkcolor=ink,citecolor=sea,urlcolor=sea,
+  pdftitle={Unbounded Minimum Degree in Minimally 4-Tough Graphs},
+  pdfauthor={Alexander J. D. Russell},
+  pdfsubject={MSC 2020: 05C42, 05C35, 05C07},
+  pdfkeywords={toughness, minimally tough graphs, minimum degree, Hasanvand problem, Kriesell conjecture}]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+
+\setlength{\parindent}{1.25em}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+
+\title[Unbounded Minimum Degree at Toughness Four]{Unbounded Minimum Degree in Minimally \texorpdfstring{$4$}{4}-Tough Graphs}
+\author[Alexander J. D. Russell]{Alexander J. D. Russell}
+\thanks{ORCID \href{https://orcid.org/0009-0005-1759-4460}{0009-0005-1759-4460}.}
+\date{30 December 2026}
+\subjclass[2020]{05C42, 05C35, 05C07}
+\keywords{Toughness, minimally tough graphs, minimum degree, Kriesell's conjecture, vertex cuts}
+
+\begin{document}
+
+\begin{abstract}
+Hasanvand (2025, Problem~4.2) asked whether, for every fixed positive real number $t$, there exists a finite upper bound $f(t)$ such that every minimally $t$-tough graph $G$ satisfies $\delta(G) \le f(t)$. We answer this question in the negative at fixed toughness $t = 4$ with a short, elementary, deterministic construction. For every odd integer $m \ge 301$, we construct a $(2m+5)$-regular graph $H(m)$ on $10m$ vertices in which every vertex cut separating the graph into $c \ge 2$ components has size at least $4c + 3$, with equality for an explicit cut $S_0$ leaving $2m - 1$ components. Removing three vertices $U \subseteq S_0$ produces a graph $J(m) = H(m) - U$ of order $10m - 3$ with exact toughness $4$ in which every surviving cross edge is indispensable. Pruning redundant edges yields a finite, simple, connected, noncomplete, minimally $4$-tough graph $F_m$ on $10m - 3$ vertices with minimum degree $\delta(F_m) \ge m - 3$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+For a finite simple graph $G = (V, E)$, let $c(G)$ denote the number of connected components of $G$, and let $\delta(G)$ denote its minimum degree. Following Chv\'atal~\cite{Chvatal1973}, the \emph{toughness} of a noncomplete graph $G$ is
+\[
+  \tau(G) = \min\left\{\frac{|S|}{c(G - S)} : S \subseteq V(G),\; c(G - S) \ge 2\right\}.
+\]
+For a real number $t > 0$, a noncomplete graph $G$ is \emph{minimally $t$-tough} if $\tau(G) = t$ and $\tau(G - e) < t$ for every edge $e \in E(G)$. Notice that $\tau(G) > 0$ implies that $G$ is connected (otherwise $S = \emptyset$ yields ratio $0$).
+
+Kriesell (2003) conjectured that every minimally $1$-tough graph contains a vertex of degree $2$; Luo and Wu~\cite{LuoWu2026} recently refuted this conjecture by constructing minimally $1$-tough graphs of minimum degree $3$ for every prime $q > 10^{36}$. For general toughness, Katona and Varga~\cite{KatonaVarga2018} proposed that every minimally $t$-tough graph satisfies $\delta(G) = \lceil 2t \rceil$. Zheng and Sun~\cite{ZhengSun2024} constructed $4$-regular minimally $t$-tough graphs with $t$ approaching $1$ (giving $\delta(G)/t \to 4$), and Cheng, Li, and Liu~\cite{ChengLiLiu2024} constructed odd-order $4$-regular and $6$-regular counterexamples. Hasanvand~\cite{Hasanvand2025} built non-regular claw-free minimally $t$-tough graphs with $\delta(G)$ near $3t$, asked whether $\delta(G)/t$ is unbounded (Conjecture~4.1), and posed the stronger fixed-toughness question (Problem~4.2 of~\cite{Hasanvand2025}):
+
+\begin{quote}
+Let $t$ be a positive real number. Is it true that there exists a positive integer $f(t)$ such that every minimally $t$-tough graph $G$ satisfies $\delta(G) \le f(t)$?
+\end{quote}
+
+We settle Problem~4.2 in the negative at $t = 4$ by a completely deterministic, elementary argument.
+
+\begin{theorem}\label{thm:main}
+For every odd integer $m \ge 301$, there exists a finite, simple, connected, noncomplete, minimally $4$-tough graph $F_m$ on $10m - 3$ vertices with minimum degree $\delta(F_m) \ge m - 3$. Consequently, no finite bound $f(4)$ exists, and the answer to Problem~4.2 of~\cite{Hasanvand2025} is negative.
+\end{theorem}
+
+The construction proceeds in three steps. In Section~\ref{sec:graph} we define a $(2m+5)$-regular graph $H = H(m)$ on $10m$ vertices and exhibit an explicit cut $S_0$ with $c(H - S_0) = 2m - 1$ and $|S_0| = 4c(H - S_0) + 3$. In Section~\ref{sec:cuts} we prove that every cut $S$ of $H$ with $c = c(H - S) \ge 2$ satisfies $|S| \ge 4c + 3$. In Section~\ref{sec:min} we delete three vertices $U \subseteq S_0$ to obtain exact toughness $4$, show that all surviving cross edges are indispensable, and prune redundant edges deterministically to obtain $F_m$. Section~\ref{sec:verify} summarizes standalone computational consistency checks, and Section~\ref{sec:lean} documents the complete formalization in stock Lean~4.
+
+\section{The Graph \texorpdfstring{$H(m)$}{H(m)} and a Sharp Cut}\label{sec:graph}
+
+Fix an odd integer $m \ge 301$. Define the vertex set of $H = H(m)$ as $\{A, B\} \times \mathbb{Z}/m \times \mathbb{Z}/5$, giving order $10m$. For each side $X \in \{A, B\}$ and each cyclic position $i \in \mathbb{Z}/m$, make the five vertices $\{(X, i, x) : x \in \mathbb{Z}/5\}$ a clique $K_5$. Between distinct positions, add precisely the following edges:
+\begin{enumerate}
+  \item \emph{Cross edges:} join $(A, i, x)$ to $(B, j, x)$ for all $i, j \in \mathbb{Z}/m$ and $x \in \mathbb{Z}/5$.
+  \item \emph{Consecutive edges:} join $(X, i, x)$ to $(X, i + 1, x)$ for all $X \in \{A, B\}$, $i \in \mathbb{Z}/m$, and $x \in \mathbb{Z}/5$.
+  \item \emph{Odd-distance edges:} for distinct $i, j \in \mathbb{Z}/m$, measure the forward cyclic distance $d(i, j) \in \{1, \dots, m - 1\}$ with $j \equiv i + d(i, j) \pmod{m}$. Whenever $d(i, j)$ is odd, join $(A, i, x)$ to $(A, j, x + 2)$ and join $(B, i, x)$ to $(B, j, x - 2)$, for every $x \in \mathbb{Z}/5$.
+\end{enumerate}
+
+Since $m$ is odd, for any distinct $i, j \in \mathbb{Z}/m$ we have $d(i, j) + d(j, i) = m$, so exactly one of $d(i, j)$ and $d(j, i)$ is odd. Because $\pm 2 \not\equiv 0 \pmod{5}$, rules~(2) and~(3) never create parallel edges, and $H$ is a well-defined simple graph. Every vertex has $4$ clique neighbours, $m$ cross neighbours, $2$ consecutive neighbours, and $(m - 1)/2 + (m - 1)/2 = m - 1$ odd-distance neighbours, so $H$ is $(2m + 5)$-regular. Moreover, the involution $\varphi$ interchanging sides $A \leftrightarrow B$ and negating colours $x \mapsto -x$ (keeping positions fixed) is an automorphism of $H$.
+
+Define the cut $S_0 \subseteq V(H)$ by specifying its complement $V(H) \setminus S_0$:
+\begin{itemize}
+  \item On side $A$, retain colours $\{0, 2\}$ at position $0$, colour $1$ at position $1$, colour $2$ at position $2$, colour $0$ at every odd position $i \in \{3, 5, \dots, m - 2\}$, and colour $1$ at every even position $i \in \{4, 6, \dots, m - 1\}$.
+  \item On side $B$, retain colour $3$ at every even position $i \in \{0, 2, \dots, m - 1\}$ and colour $4$ at every odd position $i \in \{1, 3, \dots, m - 2\}$.
+\end{itemize}
+
+\begin{lemma}\label{lem:S0}
+For every odd $m \ge 301$, the cut $S_0$ satisfies $c(H - S_0) = 2m - 1$ and $|S_0| = 8m - 1 = 4c(H - S_0) + 3$. Moreover, every vertex $(A, i, 3)$ lies in $S_0$.
+\end{lemma}
+
+\begin{proof}
+The complement $V(H) \setminus S_0$ retains $(m + 1) + m = 2m + 1$ vertices, so $|S_0| = 10m - (2m + 1) = 8m - 1$. Colour $3$ is absent from side $A$, so all $(A, i, 3)$ lie in $S_0$. We determine every edge of $H - S_0$.
+
+There are no cross edges, because $A$ uses $\{0, 1, 2\}$ and $B$ uses $\{3, 4\}$. Inside positions, only $(A, 0)$ retains two vertices, giving the edge $(A, 0, 0)(A, 0, 2)$. By rule~(2) on $A$: colour $0$ occurs on $\{0, 3, 5, \dots, m - 2\}$ (no consecutive pair modulo $m$), colour $1$ occurs on $\{1, 4, 6, \dots, m - 1\}$ (no consecutive pair modulo $m$), and colour $2$ occurs on $\{0, 2\}$ (not consecutive since $m \ge 301$). By rule~(2) on $B$: colour $3$ occurs on $\{0, 2, \dots, m - 1\}$, yielding the unique wrap-around edge $(B, m - 1, 3)(B, 0, 3)$, while colour $4$ occurs on $\{1, 3, \dots, m - 2\}$ with no consecutive pair.
+
+By rule~(3) on $A$, among $\{0, 1, 2\}$ the only ordered pair of the form $(x, x + 2)$ is $(0, 2)$. The positions holding $0$ are $i \in \{0\} \cup \{3, 5, \dots, m - 2\}$ and those holding $2$ are $j \in \{0, 2\}$. For $i = 0, j = 2$ we have $d(0, 2) = 2$ (even); for odd $i \ge 3$ and $j \in \{0, 2\}$ we have $d(i, 0) = m - i$ and $d(i, 2) = m + 2 - i$, both even since $m$ and $i$ are odd. By rule~(3) on $B$, among $\{3, 4\}$ neither $3 - 2 = 1$ nor $4 - 2 = 2$ is retained.
+
+Therefore $H - S_0$ consists of two disjoint edges and $2m - 3$ isolated vertices, giving $c(H - S_0) = 2m - 1$ and $|S_0| = 8m - 1 = 4(2m - 1) + 3$.
+\end{proof}
+
+\section{Lower Bound on Arbitrary Cuts}\label{sec:cuts}
+
+Fix an odd integer $m \ge 301$ and let $S \subseteq V(H)$ be any vertex cut with $c = c(H - S) \ge 2$. Put $D = |S| - 4c$. The \emph{palette} of a position $(X, i)$ is the set of colours retained there in $H - S$, and we write $d$ for its cardinality. Because each nonempty position is a clique, it lies wholly inside a single connected component of $H - S$. Call a component \emph{single} if it occupies exactly one position (possibly containing multiple vertices) and \emph{large} if it occupies at least two positions.
+
+Assign weight $5$ to each empty position, and assign weight $5 - d - 4/s$ to each nonempty position with palette size $d > 0$ belonging to a component occupying $s$ positions. Since each component pays a total charge of $4$, summing over all $2m$ positions yields $D$. In particular, a single position contributes $1 - d$.
+
+Let $a$ and $b$ count the distinct colours appearing on single components of sides $A$ and $B$, respectively. By the automorphism $\varphi$, assume without loss of generality that $a \ge b$. By rule~(1), every colour appearing on a single component of one side is absent from the entire opposite side. Thus $a + b \le 5$, side $A$ uses at most $5 - b$ colours, and side $B$ uses at most $5 - a$ colours.
+
+\begin{lemma}\label{lem:obs}
+For any cut $S \subseteq V(H)$ with $c = c(H - S) \ge 2$, the following hold:
+\begin{enumerate}
+  \item[(i)] Call a pair of colours $\{x, x + 2\} \subseteq \mathbb{Z}/5$ \emph{constrained}, and call a component \emph{marked} if some position in it contains a constrained pair. At most $10$ components are marked, and every position in an unmarked component has $d \le 2$.
+  \item[(ii)] If a single position $i$ on $A$ has unconstrained palette $\{x, x + 1\}$, then position $i - 1$ can use only colour $x + 2$ and position $i + 1$ can use only colour $x + 4$. Symmetrically, on $B$ position $i - 1$ can use only $x + 4$ and position $i + 1$ can use only $x + 2$. In particular, two single positions with unconstrained palettes of size $2$ cannot be consecutive, and if the side uses at most $3$ colours total, at least one neighbour of any such single is empty.
+  \item[(iii)] We have $|S| \ge m$.
+  \item[(iv)] We have $c \le 2m - 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), on a fixed side any two distinct positions containing a fixed constrained pair $\{x, x + 2\}$ are joined by rule~(3) in the odd forward direction and hence lie in the same component. There are $2 \cdot 5 = 10$ choices of side and constrained pair, so at most $10$ components are marked. Since the graph on $\mathbb{Z}/5$ whose edges join differences $\pm 1$ is $C_5$ with clique number $2$ (equivalently, the constrained graph has independence number $2$), every $3$-element subset of $\mathbb{Z}/5$ contains a constrained pair; thus every position in an unmarked component has $d \le 2$.
+
+For (ii), at position $i - 1$ on $A$, rule~(2) forbids $x, x + 1$ and rule~(3) (forward distance $1$) forbids $x - 2, x - 1$, leaving only $x + 2$. At position $i + 1$ on $A$, rule~(2) forbids $x, x + 1$ and rule~(3) forbids $x + 2, x + 3$, leaving only $x + 4$. Applying $\varphi$ gives the statement on $B$. Hence an adjacent position holds at most one colour and cannot be a $2$-colour single. If both neighbours were nonempty, the side would contain the four distinct colours $\{x, x + 1, x + 2, x + 4\}$.
+
+For (iii), if $|S| < m$, then some position $i_0$ on $A$ loses no vertices and every colour $x \in \mathbb{Z}/5$ survives at least once on $B$. Each surviving vertex on $B$ of colour $x$ joins $(A, i_0, x)$, each surviving vertex on $A$ of colour $x$ joins a surviving vertex on $B$ of colour $x$, and the intact clique $(A, i_0)$ links all five colours, contradicting $c \ge 2$.
+
+For (iv), if $c \ge 2m$, all $2m$ positions are nonempty single components. Choosing one retained colour per position gives proper colourings of both odd cycles $C_m$, requiring at least $3$ colours on each side. By rule~(1) these colour sets are disjoint, requiring $6 > 5$ colours.
+\end{proof}
+
+\begin{proposition}\label{prop:cut-bound}
+For every odd $m \ge 301$ and every cut $S \subseteq V(H)$ with $c = c(H - S) \ge 2$, we have $|S| \ge 4c + 3$.
+\end{proposition}
+
+\begin{proof}
+Since $a \ge b$ and $a + b \le 5$, the four cases below are exhaustive. We prove $D = |S| - 4c \ge 3$ in each case.
+
+\medskip
+\noindent\emph{Case 1a: $a = b = 0$.}
+Every component is large ($s \ge 2$). Each empty position contributes $5 \ge 0$, each unmarked component contributes at least $3s - 4 \ge 2$ by Lemma~\ref{lem:obs}(i), and each marked component contributes at least $-4$ (total at least $-40$). If $D < 3$, then there are at most $21$ unmarked components, so $c \le 21 + 10 = 31$. Lemma~\ref{lem:obs}(iii) then yields $D \ge m - 4 \cdot 31 \ge 177 > 3$, a contradiction.
+
+\medskip
+\noindent\emph{Case 1b: $b \le 1$ and $a \ge 1$.}
+Here re-account by placing weight $5 - d$ at every position belonging to a marked component, deducting $4$ once per marked component at the end (at most $40$ total across both sides), and retaining the standard weights elsewhere.
+
+Let $u$ be the number of single positions on $B$. Because $b \le 1$, all share a single colour $x$ (if $u \ge 1$), so each has $d = 1$, lies in no marked component, and contributes $0$. By rule~(2), no two are consecutive. Let $f$ be the number of positions on $B$ flanked on both sides by single positions on $B$ (necessarily among the $m - u$ non-single positions). Counting cyclic edges between the $u$ singles and the $m - u$ non-singles gives $2u \le (m - u) + f$, hence $f \ge \max(0, 3u - m)$.
+
+Every non-single position on $B$ contributes at least $1$: empty positions give $5$; unmarked large positions ($s \ge 2, d \le 2$) give $5 - 2 - 2 = 1$; marked positions ($d \le 5 - a \le 4$) give $5 - d \ge 1$. Moreover, every flanked non-single position on $B$ contributes at least $2$: empty positions give $5$, and if nonempty, rule~(2) excludes $x$ while rule~(3) excludes $x - 2$ (from the left) and $x + 2$ (from the right), leaving a subset of the constrained pair $\{x - 1, x + 1\}$. Thus an unmarked flanked position (necessarily large) has $d \le 1$ and weight at least $5 - 1 - 2 = 2$, while a marked one has $d \le 2$ and weight at least $5 - 2 = 3$. Therefore side $B$ contributes at least
+\[
+  m - u + \max(0, 3u - m) \ge \frac{2m}{3},
+\]
+by splitting at $u = m/3$.
+
+On side $A$, empty positions contribute $5 \ge 0$, marked positions contribute $5 - d \ge 0$, and unmarked large positions contribute $5 - d - 4/s \ge 1$. Among unmarked singles ($d \le 2$), only those with $d = 2$ are negative, each contributing $-1$. Such a single has an unconstrained palette $\{x, x + 1\}$, so by Lemma~\ref{lem:obs}(ii) they are nonconsecutive and at most $\lfloor m/2 \rfloor$ occur. Summing both sides and deducting at most $40$ for marked components gives
+\[
+  D \ge \frac{2m}{3} - \left\lfloor \frac{m}{2} \right\rfloor - 40 \ge \frac{m}{6} - 40 \ge 3,
+\]
+since $m \ge 301$ (in fact $m \ge 258$ suffices).
+
+\medskip
+\noindent\emph{Case 2: $a = b = 2$.}
+Using standard weights (even for components spanning both sides), each side uses at most $3$ colours, so every large position ($s \ge 2, d \le 3$) contributes at least $5 - 3 - 2 = 0$. We show that each side contributes at least $2$, yielding $D \ge 4$.
+
+Fix a side, taken to be $A$ by $\varphi$, and let $z$ be its number of empty positions and $P$ the $2$-element union of colours on singles of $A$.
+\begin{itemize}
+  \item If $z \ge 1$, then only singles with $d = 2$ contribute negatively (each $-1$). If $P$ is unconstrained, Lemma~\ref{lem:obs}(ii) gives every such single an empty neighbour, so at most $2z$ exist. If $P$ is constrained, rule~(3) allows at most one single with palette $P$. Either way, the side contributes at least $5z - 2z = 3z \ge 3 > 2$.
+  \item If $z = 0$ and $P$ is constrained, no three consecutive positions can be single: choosing one colour per position would yield an alternating triple using both ordered pairs of $P$ at forward distance $1$, one forbidden by rule~(3). Thus each large position covers at most two consecutive singles to its right, so at least $m/3$ positions on $A$ lie in large components. Each large position with $s \ge 3$ contributes at least $5 - 3 - 4/3 = 2/3$; each with $s = 2$ has a nonempty cyclic neighbour outside its component (since $m \ge 301$), so rule~(2) forces $d \le 2$ and weight at least $5 - 2 - 2 = 1$. At most one single has $d = 2$ by rule~(3), leaving at least $(2/3)(m/3) - 1 = 2m/9 - 1 > 2$.
+  \item If $z = 0$ and $P$ is unconstrained, Lemma~\ref{lem:obs}(ii) rules out all $d = 2$ singles, so every single contributes $0$. Since the odd cycle $C_m$ is not $2$-colourable, at least one position on $A$ is large. If some large component $K$ occupies at least two positions on $A$, then $K \cap A$ is a proper subset of $C_m$ (as singles exist), so at least two positions in $K \cap A$ have nonempty cyclic neighbours outside $K$; each has $d \le 2$ by rule~(2) and weight at least $1$, giving total at least $2$. If every large component meets $A$ in at most one position and at least two large positions lie on $A$, each likewise has a nonempty cyclic neighbour outside its component, giving $d \le 2$ and weight at least $1$, again totaling at least $2$. Otherwise exactly one position $p$ on $A$ is large. The other $m - 1$ positions form an even-order path properly $2$-coloured by $P$, so its two endpoints (the neighbours of $p$) hold distinct colours of $P$. Rule~(2) forces $d_p \le 1$, so $p$ contributes at least $5 - 1 - 4/2 = 2$.
+\end{itemize}
+
+\medskip
+\noindent\emph{Case 3: $a = 3$ and $b = 2$.}
+Side $A$ uses a set $C_A$ of $3$ colours and side $B$ uses the disjoint complement $C_B$ of $2$ colours, so no component spans both sides.
+
+On $B$, every large position ($s \ge 2, d \le 2$) contributes at least $1$. Let $z$ be the number of empty positions on $B$. If $z \ge 1$, any single with $d = 2$ holds all of $C_B$, so rule~(2) forces both of its cyclic neighbours to be empty. Each empty position has two neighbours, so at most $z$ such singles exist, giving total contribution at least $5z - z = 4z \ge 4$. If $z = 0$, no single has $d = 2$, and oddness of $C_m$ ensures a large component $K$ on $B$. If $K$ occupies $s \ge 3$ positions, it contributes at least $3s - 4 \ge 5$; if $s = 2$, each of its two positions has a nonempty cyclic neighbour outside $K$, so rule~(2) gives $d \le 1$ at both and total contribution at least $2(5 - 1) - 4 = 4$. Thus $B$ contributes at least $4$.
+
+On $A$, every large position ($s \ge 2, d \le 3$) contributes at least $0$. Let $z$ be the number of empty positions on $A$. Every $3$-colour single loses $2$ and has both neighbours empty by rule~(2); charge $1$ unit to each empty neighbour. Every $2$-colour single loses $1$; if it has an empty neighbour, charge $1$ unit to one such neighbour. Otherwise both neighbours use only the third colour $w \in C_A$. Then $w$ must be unconstrained with both colours $u, v$ of the single, because a constrained pair involving $w$ would be forbidden by rule~(3) at forward distance $1$ in one direction. Hence $\{u, v\} = \{w - 1, w + 1\}$ is the unique constrained pair in $C_A$, so rule~(3) permits at most one uncharged $2$-colour single. Each empty position receives at most $2$ charges, so $A$ contributes at least $5z - 2z - 1 = 3z - 1 \ge -1$.
+
+Summing both sides yields $D \ge 4 + (-1) = 3$.
+\end{proof}
+
+\section{Exact Toughness Four and Minimality}\label{sec:min}
+
+Let $U = \{(A, 0, 3), (A, 1, 3), (A, 2, 3)\}$ and set $J = H - U$, so $|V(J)| = 10m - 3$.
+
+\begin{lemma}\label{lem:J-tough}
+For every odd $m \ge 301$, the graph $J$ is connected, noncomplete, and has exact toughness $\tau(J) = 4$. Every cross edge surviving in $J$ is indispensable for preserving toughness $4$ in any spanning subgraph of $J$.
+\end{lemma}
+
+\begin{proof}
+For any cut $S \subseteq V(J)$ with $c(J - S) \ge 2$, applying Proposition~\ref{prop:cut-bound} to $S \cup U$ in $H$ gives $|S| + 3 = |S \cup U| \ge 4c(J - S) + 3$, so $|S| \ge 4c(J - S)$. In particular $J$ is connected (taking $S = \emptyset$). By Lemma~\ref{lem:S0}, $U \subseteq S_0$, so $S_0 \setminus U$ is a cut in $J$ leaving $2m - 1 \ge 601$ components with $|S_0 \setminus U| = 8m - 4 = 4(2m - 1)$. Hence $J$ is noncomplete and $\tau(J) = 4$.
+
+Now let $e = (A, i, x)(B, j, x)$ be any cross edge surviving in $J$. Retain both endpoints, and for each $s \in \{1, \dots, m - 1\}$ retain one vertex at position $i + s$ on $A$ and one at position $j + s$ on $B$ according to one of the two choices in Table~\ref{tab:witness} (arithmetic modulo $5$).
+
+\begin{table}[ht]
+\centering
+\caption{Colours retained off the endpoints $(A, i, x)$ and $(B, j, x)$ for $s \in \{1, \dots, m - 1\}$.}\label{tab:witness}
+\begin{tabular}{lcccc}
+\toprule
+Choice & $A$, $s$ odd & $A$, $s$ even & $B$, $s$ odd & $B$, $s$ even \\
+\midrule
+I & $x + 1$ & $x + 2$ & $x - 1$ & $x - 2$ \\
+II & $x - 2$ & $x - 1$ & $x + 2$ & $x + 1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Off position $i$, the two $A$-palettes $\{x + 1, x + 2\}$ and $\{x - 2, x - 1\}$ are disjoint, so at least one choice avoids colour $3$ at every position $i + s$ ($s \ge 1$). Since $(A, i, x) \notin U$, the resulting set $R$ of $2m$ vertices lies entirely in $V(J)$.
+
+We verify that $e$ is the unique edge in $J[R]$. Each position holds a single vertex, so no clique edges occur. On side $A$ in Choice~I, the colours at $s = 0$, odd $s$, and even $s \ge 2$ are $x$, $x + 1$, and $x + 2$, respectively. Consecutive positions (including $s = m - 1$, which is even, wrapping to $s = 0$) carry distinct colours, and the only ordered pair of the form $(y, y + 2)$ is $(x, x + 2)$, whose forward distance from $s = 0$ to even $s \ge 2$ is even. On side $A$ in Choice~II, the colours are $x$, $x - 2$, and $x - 1$. Consecutive positions carry distinct colours, and the only ordered pair of the form $(y, y + 2)$ is $(x - 2, x)$, whose forward distance from odd $s$ to $s = 0$ is $m - s$, which is even because both $m$ and $s$ are odd. Negating colours yields the identical verification on side $B$. Between sides, colour $x$ appears only at $(A, i, x)$ and $(B, j, x)$, while off those positions $A$ and $B$ carry disjoint colour sets.
+
+Hence in $J - e$, deleting $V(J) \setminus R$ removes $(10m - 3) - 2m = 8m - 3$ vertices and leaves $2m$ isolated vertices, giving toughness ratio $(8m - 3)/(2m) < 4$. The same cut witnesses $\tau(G - e) < 4$ for every spanning subgraph $G \subseteq J$ containing $e$, because removing further edges cannot decrease component counts.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Order the edges of $J$ lexicographically by their sorted endpoint pairs (using the natural order on $\{A, B\} \times \{0, \dots, m - 1\} \times \{0, \dots, 4\}$). Scan the edges in this order, deleting an edge precisely when the resulting spanning subgraph remains $4$-tough. Let $F_m$ be the final graph.
+
+The procedure preserves $4$-toughness, so $F_m$ is connected and $\tau(F_m) \ge 4$. Edge deletion cannot reduce the number of components of $J - (S_0 \setminus U)$, so $S_0 \setminus U$ still leaves at least $2m - 1 \ge 601$ components at cost $4(2m - 1)$. Hence $F_m$ is noncomplete and $\tau(F_m) = 4$. For every edge $e \in E(F_m)$, at the moment $e$ was tested there existed a cut $S$ with $|S|/c < 4$ after deleting $e$; by the same monotonicity, $S$ still witnesses $\tau(F_m - e) < 4$ after all later deletions. Thus $F_m$ is minimally $4$-tough.
+
+By Lemma~\ref{lem:J-tough}, every surviving cross edge of $J$ remains in $F_m$. Each vertex on $B$ has $m$ cross neighbours on $A$, of which at most $|U| = 3$ were deleted, and each vertex on $A$ retains all $m$ cross neighbours on $B$. Therefore $\delta(F_m) \ge m - 3$. Since $m$ may be arbitrarily large, no finite upper bound $f(4)$ exists, answering Problem~4.2 of~\cite{Hasanvand2025} in the negative.
+\end{proof}
+
+\begin{remark}
+Because $F_m$ is obtained by finite edge pruning, the lower bound $\delta(F_m) \ge m - 3$ does not assert regularity, though every vertex degree grows at least linearly with $m$. Note also that while Theorem~\ref{thm:main} settles the fixed-toughness question at $t = 4$, our earlier note on $2$-solid doubled Kneser complements settles the unbounded-ratio Conjecture~4.1 of~\cite{Hasanvand2025}.
+\end{remark}
+
+\section{Computational Verification}\label{sec:verify}
+
+The analytic proof in Sections~\ref{sec:graph}--\ref{sec:min} is completely self-contained and requires no computer assistance. As an independent sanity check, the accompanying Python script \texttt{verify/check.py} (standard library only, zero bare \texttt{assert} statements, byte-identical under \texttt{python3 -B} and \texttt{python3 -B -O}) verifies the explicit structures summarized in Table~\ref{tab:checks}.
+
+\begin{table}[ht]
+\centering
+\caption{Summary of standalone checks in \texttt{verify/check.py}.}\label{tab:checks}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$m$ & $|V(J)|$ & $\deg(H)$ & $|S_0| / c(H - S_0)$ & $\delta_{\mathrm{cross}}(J)$ & Witnesses verified \\
+\midrule
+$5$ & $47$ & $15$ & $39 / 9$ & $2$ & $110$ (all $B$-positions) \\
+$7$ & $67$ & $19$ & $55 / 13$ & $4$ & $224$ (all $B$-positions) \\
+$9$ & $87$ & $23$ & $71 / 17$ & $6$ & $378$ (all $B$-positions) \\
+$301$ & $3007$ & $607$ & $2407 / 601$ & $298$ & $1502$ ($j = 0$) \\
+$303$ & $3027$ & $611$ & $2423 / 605$ & $300$ & $1512$ ($j = 0$) \\
+$305$ & $3047$ & $615$ & $2439 / 609$ & $302$ & $1522$ ($j = 0$) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The script also checks all $10$ three-element subsets and all $5$ cyclic palette configurations of $\mathbb{Z}/5$ used in Lemma~\ref{lem:obs} and Proposition~\ref{prop:cut-bound}, the automorphism $\varphi$, the exact component structure of $H - S_0$, and the numerical case inequalities in Proposition~\ref{prop:cut-bound} for all $851$ odd integers $m \in [301, 2001]$ (minimum margins $177$ in Case~1a, $11$ in Case~1b, and $593/9$ in Case~2b).
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+The complete proof of Theorem~\ref{thm:main} is formalized without external libraries (pure Lean~4 standard library, zero Mathlib dependency) under \texttt{lean/} in stock Lean~\texttt{v4.37.1} (\texttt{module} mode, $5{,}501$ lines across six files):
+\begin{itemize}\raggedright
+  \item \texttt{FixedFour/Defs.lean} ($775$ lines),
+  \item \texttt{FixedFour/Graph.lean} ($1{,}068$ lines),
+  \item \texttt{FixedFour/CutBase.lean} ($916$ lines),
+  \item \texttt{FixedFour/Cut.lean} ($2{,}355$ lines),
+  \item \texttt{FixedFour/Prune.lean} ($311$ lines), and
+  \item \texttt{AuditFixedFour.lean} ($76$ lines).
+\end{itemize}
+All six modules compile cleanly with \texttt{-DwarningAsError=true} and zero diagnostics. They contain no \texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide}, \texttt{set\_option}, or unsafe constructs. The audit file \texttt{AuditFixedFour.lean} unfolds \texttt{not\_hasanvand\_problem\_4\_2\_at\_four} down to primitive \texttt{Fin n -> Fin n -> Prop}, reachability, component-count, minimum-degree, and \texttt{List.Nodup} predicates, exporting:
+\begin{itemize}\raggedright
+  \item \texttt{audit\_not\_problem\_4\_2\_unfolded} (for every $B \in \mathbb{N}$),
+  \item \texttt{audit\_H\_cut\_lower\_bound} ($|S| \ge 4c + 3$ on $H(m)$ for odd $m \ge 301$),
+  \item \texttt{audit\_J\_exact\_tough\_4} (exact $\tau(J(m)) = 4$),
+  \item \texttt{audit\_cross\_edge\_indispensable} (all surviving cross edges for odd $m \ge 5$),
+  \item \texttt{audit\_Fm\_minimally\_tough\_4} (minimal $4$-toughness of $F_m$), and
+  \item \texttt{audit\_m301\_params} (kernel-decided at $m = 301$, zero axioms).
+\end{itemize}
+The remaining $18$ theorems recorded in \texttt{axioms.txt} depend only on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. Both root modules (\texttt{FixedFour.Prune} and \texttt{AuditFixedFour}) pass fresh replay via \texttt{leanchecker -v --fresh}, and the exported environment passes the independent checker \texttt{nanoda\_bin} ($3{,}744$ declarations, zero errors). Linking these standalone \texttt{Fin n} predicates to Mathlib's \texttt{SimpleGraph} API is routine and lies outside the archive.
+
+\section*{Acknowledgements and Use of Automated Tools}
+
+Automated reasoning tools and large language models were used to assist with proof search, computational verification, manuscript preparation, and formalization. All mathematical definitions, arguments, and statements remain the sole responsibility of the author. Every theorem reported as formally verified was independently checked by the unmodified stock Lean~4.37.1 kernel, \texttt{leanchecker -v --fresh}, and \texttt{nanoda\_bin} using only the standard axioms (with the concrete parameter check at $m = 301$ requiring no axioms).
+
+\begin{thebibliography}{9}\raggedright
+
+\bibitem{ChengLiLiu2024}
+K.~Cheng, C.~Li, and F.~Liu,
+\emph{Constructions of minimally $t$-tough regular graphs},
+arXiv:2412.12659 (December 2024).
+
+\bibitem{Chvatal1973}
+V.~Chv\'atal,
+\emph{Tough graphs and Hamiltonian circuits},
+Discrete Math.\ \textbf{5} (1973), 215--228.
+
+\bibitem{Hasanvand2025}
+M.~Hasanvand,
+\emph{On the existence of minimally tough graphs having large minimum degrees},
+arXiv:2505.08131 (May 2025).
+
+\bibitem{KatonaVarga2018}
+G.~Y.~Katona and K.~Varga,
+\emph{Minimal toughness in special graph classes},
+Discrete Math.\ Theor.\ Comput.\ Sci.\ \textbf{25} (2023), no.~3, arXiv:1802.00055.
+
+\bibitem{LuoWu2026}
+L.~Luo and B.~Wu,
+\emph{Minimally $1$-tough graphs of minimum degree three},
+arXiv:2612.38255 (December 2026).
+
+\bibitem{ZhengSun2024}
+W.~Zheng and L.~Sun,
+\emph{Disproof of a conjecture on minimally $t$-tough graphs},
+Discrete Math.\ \textbf{347} (2024), no.~7, 113982.
+
+\end{thebibliography}
+
+\end{document}

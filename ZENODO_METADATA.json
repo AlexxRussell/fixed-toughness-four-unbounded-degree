@@ -1,0 +1,35 @@
+{
+  "metadata": {
+    "title": "Unbounded Minimum Degree in Minimally 4-Tough Graphs",
+    "upload_type": "publication",
+    "publication_type": "preprint",
+    "publication_date": "2026-12-30",
+    "description": "Negative answer to Hasanvand's Problem 4.2 (arXiv:2505.08131) at toughness t = 4: for every odd integer m >= 301, an explicit deterministic construction yields a connected, noncomplete, minimally 4-tough graph F_m on 10m - 3 vertices with minimum degree delta(F_m) >= m - 3, verified in pure-Std stock Lean v4.37.1 (module mode) and exact Python arithmetic.",
+    "creators": [
+      {
+        "name": "Russell, Alexander J. D.",
+        "orcid": "0009-0005-1759-4460"
+      }
+    ],
+    "access_right": "open",
+    "license": "cc-by-4.0",
+    "version": "1.0.0",
+    "language": "eng",
+    "keywords": [
+      "toughness",
+      "minimally tough graphs",
+      "minimum degree",
+      "Hasanvand problem",
+      "Kriesell conjecture"
+    ],
+    "notes": "Dual license: CC-BY-4.0 for the manuscript and explanatory text; MIT for original verification code and companion data.",
+    "related_identifiers": [
+      {
+        "identifier": "https://github.com/AlexxRussell/fixed-toughness-four-unbounded-degree/releases/tag/v1.0.0",
+        "relation": "isSupplementedBy",
+        "resource_type": "software",
+        "scheme": "url"
+      }
+    ]
+  }
+}
